@@ -1,0 +1,35 @@
+name: Theme contrast check
+description: Fail a pull request when a shadcn/ui theme has text that is too hard to read, and suggest the smallest fix.
+inputs:
+  css:
+    description: Path to the file with the :root and .dark blocks
+    required: true
+  level:
+    description: aa for 4.5 to 1, or aaa for 7 to 1
+    default: aa
+  links:
+    description: Set to true to check primary as link text too
+    default: 'false'
+  controls:
+    description: Set to true to check input edges and focus rings at 3 to 1
+    default: 'false'
+  lock:
+    description: Comma-separated tokens the suggested fix must not touch, such as primary,ring
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CSS: ${{ inputs.css }}
+        LEVEL: ${{ inputs.level }}
+        LINKS: ${{ inputs.links }}
+        CONTROLS: ${{ inputs.controls }}
+        LOCK: ${{ inputs.lock }}
+      run: |
+        flags=()
+        if [ "$LEVEL" = aaa ]; then flags+=(--aaa); fi
+        if [ "$LINKS" = true ]; then flags+=(--links); fi
+        if [ "$CONTROLS" = true ]; then flags+=(--controls); fi
+        if [ -n "$LOCK" ]; then flags+=("--lock=$LOCK"); fi
+        node "$GITHUB_ACTION_PATH/cli.js" "$CSS" "${flags[@]}"

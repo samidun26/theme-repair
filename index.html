@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme contrast repair</title>
+<meta name="claude:search" content="A contrast checker and fixer for shadcn/ui themes. Pick one of the 24 stock themes or paste a globals.css, see every text and surface pair drawn as two points on a black-to-white scale, drag any colour, and copy the smallest set of changes that passes WCAG AA or AAA. Neutral grey page with a before and after dashboard preview. Also known as an accessibility palette tool or design token linter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="ui/style.css">
+</head>
+<body>
+<header class="band">
+  <h1>23 of 24 stock shadcn themes fail contrast</h1>
+  <p class="lead">Each has at least one text pair under WCAG AA’s 4.5:1, in light or dark. Pick one, or paste your own <code>globals.css</code>, and get the smallest colour change that fixes it.</p>
+</header>
+
+<nav class="themes" aria-label="Themes"><div id="themes"></div></nav>
+
+<form id="paste" class="band" hidden>
+  <label for="css">Your globals.css, with the <code>:root</code> and <code>.dark</code> blocks</label>
+  <textarea id="css" rows="9" spellcheck="false" placeholder=":root { --background: oklch(1 0 0); --foreground: … }"></textarea>
+  <p id="paste-error" class="error" role="alert" hidden></p>
+  <div class="row"><button class="solid" id="check">Check this theme</button><button type="button" id="paste-close">Cancel</button></div>
+</form>
+
+<main>
+  <section class="band" aria-labelledby="verdict">
+    <div class="head">
+      <h2 id="verdict" aria-live="polite"></h2>
+      <div class="tools">
+        <fieldset class="seg"><legend class="sr">Mode</legend>
+          <label><input type="radio" name="mode" id="mode-light" value="light"><span>Light</span></label>
+          <label><input type="radio" name="mode" id="mode-dark" value="dark"><span>Dark</span></label>
+        </fieldset>
+        <fieldset class="seg"><legend class="sr">Target</legend>
+          <label><input type="radio" name="level" id="level-aa" value="4.5"><span>AA 4.5</span></label>
+          <label><input type="radio" name="level" id="level-aaa" value="7"><span>AAA 7</span></label>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="links"><span>Primary as link text</span></label>
+        <label class="check"><input type="checkbox" id="controls"><span>Input edges and focus rings, 3:1</span></label>
+        <span class="row"><button type="button" id="undo">Undo</button><button type="button" id="reset">Reset edits</button></span>
+      </div>
+    </div>
+    <p id="conflict" class="error" role="status" hidden></p>
+    <div class="axis" aria-hidden="true"><span>Black</span><span>White</span></div>
+    <ol id="ladder"></ol>
+    <p class="note">Circles are text, squares are the surface behind it, and the tick is how far away the text has to be. A dashed outline marks where a colour started. Drag any point to set it yourself, or press a name to lock it; everything else is solved again around your choice.</p>
+  </section>
+
+  <section class="band sheet" aria-labelledby="preview-title">
+    <h2 id="preview-title">The repair on a real screen</h2>
+    <div id="stage">
+      <div id="after" class="layer"></div>
+      <div id="before" class="layer" aria-hidden="true" inert></div>
+      <div id="divider" aria-hidden="true"></div>
+    </div>
+    <div class="split">
+      <span>Original</span>
+      <input type="range" id="split" min="0" max="100" value="50" aria-label="How much of the original to show">
+      <span>Repaired</span>
+    </div>
+    <p class="note">Outlined text fails in the original. The issues and names are sample data.</p>
+  </section>
+
+  <section class="band" aria-labelledby="changes-title">
+    <div class="head">
+      <h2 id="changes-title"></h2>
+      <div class="row"><button type="button" class="solid" id="copy-changes">Copy changed lines</button><button type="button" id="copy-file">Copy whole theme</button></div>
+    </div>
+    <ul id="changes"></ul>
+    <div class="cols">
+      <div><h3>Why this is the smallest change</h3>
+        <p>WCAG contrast is a ratio of luminance plus 0.05. Take the logarithm and it becomes a distance, so each pair turns into “these two points must be at least this far apart”. Finding the least total movement under rules like that is a flow problem with an exact answer. Text is cheapest to move, then brand fills, then tints, then page surfaces. Hue is always kept, and saturation drops only where sRGB has no such colour.</p></div>
+      <div><h3>What it does not check</h3>
+        <p>Colours made with an opacity modifier, such as <code>bg-destructive/60</code>, chart colours, and text over images. Ratios use WCAG 2 for normal-size text on an sRGB screen. Accent themes are measured on the Neutral base, from the shadcn-ui registry at commit <code>3f0c4ac</code>, 24 December 2026.</p></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="ui/app.js"></script>
+</body>
+</html>
