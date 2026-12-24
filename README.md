@@ -44,3 +44,7 @@ Optional inputs: `level: aaa`, `links: true`, `controls: true`, `lock: primary,r
 | `test/` | `npm test` |
 
 Not checked: colours with an opacity modifier (`bg-destructive/60`), chart colours, text over images.
+
+## Licence
+
+[MIT](LICENSE). The stock theme colours come from shadcn-ui, also MIT: see [its notice](data/LICENSE-shadcn.md).

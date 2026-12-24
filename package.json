@@ -2,6 +2,7 @@
   "name": "theme-repair",
   "version": "0.1.0",
   "description": "Find and fix contrast failures in a shadcn/ui theme with the smallest possible colour change.",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "bin": { "theme-repair": "./cli.js" },
